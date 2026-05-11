@@ -1,0 +1,56 @@
+# =============================================================================
+# Opportunity Scraper - Runtime Settings
+# =============================================================================
+
+# How many days back to look. SAM.gov caps date ranges at 1 year.
+lookback_days: 60
+
+# Max records to pull per page (SAM.gov caps at 1000).
+page_size: 500
+
+# Max total opportunities to process per run. Stops paging once exceeded.
+max_records: 3000
+
+# Whether to fetch the long description for each opportunity.
+# True = better scoring quality (recommended), but slower (1 API call per opp).
+# False = title-only scoring, very fast.
+fetch_descriptions: true
+
+# Description fetch concurrency. SAM.gov tolerates ~10 concurrent connections.
+description_workers: 8
+
+# After scoring, only keep opportunities at or above this raw score.
+# Set to 0 to keep everything (the dashboard can filter further).
+min_fit_score: 5
+
+# Title-hit multiplier — title matches count this many times more than
+# description matches. Tunes how heavily early-signal title words are weighted.
+title_weight_multiplier: 3
+
+# Default lookback for the dashboard "Recently posted" filter.
+recent_days: 14
+
+# Effort heuristic — heuristic mapping from response-deadline lead time
+# to a rough "level of effort" bucket. Buckets are picked by the
+# `period_of_performance_days` (or, if unavailable, days-to-deadline).
+effort_buckets:
+  - {label: "Small (<3 mo)", max_days: 90, color: "#16a34a"}
+  - {label: "Medium (3-6 mo)", max_days: 180, color: "#0891b2"}
+  - {label: "Large (6-12 mo)", max_days: 365, color: "#ca8a04"}
+  - {label: "Very Large (12+ mo)", max_days: 99999, color: "#dc2626"}
+
+# ROI proxy — without contract value, we use this multiplier table to
+# approximate expected $ size by procurement type. Tunable.
+type_roi_proxy:
+  "Solicitation": 200000
+  "Combined Synopsis/Solicitation": 150000
+  "Sources Sought": 500000   # Pre-RFP, usually larger eventual value
+  "Presolicitation": 250000
+  "Special Notice": 100000
+
+# Output locations (relative to project root).
+outputs:
+  json: "data/opportunities.json"
+  xlsx: "data/opportunities.xlsx"
+  dashboard: "dashboard.html"
+  log: "data/last_run.log"

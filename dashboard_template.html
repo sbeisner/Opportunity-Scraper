@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity Scraper — Dashboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f8fafc;
+    --panel: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --strong: #16a34a;
+    --good: #0891b2;
+    --possible: #ca8a04;
+    --weak: #94a3b8;
+    --row-hover: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  header .meta {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  header .meta b { color: var(--text); }
+  .container {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 20px;
+    padding: 20px 28px 60px;
+  }
+  .sidebar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    height: fit-content;
+    position: sticky;
+    top: 20px;
+  }
+  .sidebar h2 {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .filter-group { margin-bottom: 18px; }
+  .filter-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .filter-group input[type=text],
+  .filter-group input[type=number],
+  .filter-group select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    background: white;
+    color: var(--text);
+  }
+  .range-row {
+    display: flex;
+    gap: 6px;
+  }
+  .range-row input { flex: 1; }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: white;
+    cursor: pointer;
+    font-size: 12px;
+    user-select: none;
+  }
+  .chip.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+  .reset {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font: inherit;
+    width: 100%;
+    color: var(--muted);
+  }
+  .reset:hover { background: var(--row-hover); }
+  main {
+    min-width: 0;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .stat .v {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .stat .l {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .stat.strong .v { color: var(--strong); }
+  .stat.good   .v { color: var(--good); }
+  .stat.poss   .v { color: var(--possible); }
+
+  .table-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 13px;
+  }
+  th {
+    background: #f8fafc;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  th:hover { color: var(--accent); }
+  th .sort-ind {
+    color: var(--muted);
+    font-size: 10px;
+    margin-left: 4px;
+  }
+  tbody tr:hover { background: var(--row-hover); }
+  td.title-cell { max-width: 420px; }
+  td.title-cell .title {
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  td.title-cell .agency {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  td.title-cell .keywords {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  td.title-cell .keywords span {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-right: 3px;
+    margin-bottom: 2px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 4px;
+  }
+  .tier {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .tier.Strong   { background: #dcfce7; color: #166534; }
+  .tier.Good     { background: #cffafe; color: #155e75; }
+  .tier.Possible { background: #fef3c7; color: #854d0e; }
+  .tier.Weak     { background: #f1f5f9; color: #475569; }
+  .score-bar {
+    width: 60px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .score-bar > div {
+    height: 100%;
+    background: var(--accent);
+  }
+  .link-btn {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .link-btn:hover { background: var(--accent); color: white; }
+  .empty {
+    padding: 80px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+  details.row-detail {
+    margin: 0;
+  }
+  details.row-detail summary {
+    cursor: pointer;
+    list-style: none;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  details.row-detail summary::-webkit-details-marker { display: none; }
+  details.row-detail .body {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--row-hover);
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  @media (max-width: 1024px) {
+    .container { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .summary { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Opportunity Scraper</h1>
+    <div class="meta">
+      Last refresh: <b id="meta-time">—</b>
+      &nbsp;·&nbsp; Scanned: <b id="meta-scanned">—</b>
+      &nbsp;·&nbsp; Lookback: <b id="meta-window">—</b> days
+    </div>
+  </div>
+  <div class="meta">Source: SAM.gov · Tune scoring in <code>config/keywords.yaml</code></div>
+</header>
+
+<div class="container">
+  <aside class="sidebar">
+    <h2>Filters</h2>
+
+    <div class="filter-group">
+      <label>Search title / agency / keyword</label>
+      <input type="text" id="f-search" placeholder="e.g. ontology, NIH...">
+    </div>
+
+    <div class="filter-group">
+      <label>Fit tier</label>
+      <div class="chip-row" id="f-tier">
+        <span class="chip active" data-tier="Strong">Strong</span>
+        <span class="chip active" data-tier="Good">Good</span>
+        <span class="chip active" data-tier="Possible">Possible</span>
+        <span class="chip" data-tier="Weak">Weak</span>
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label>Min fit score</label>
+      <input type="number" id="f-score-min" min="0" max="100" value="0" step="5">
+    </div>
+
+    <div class="filter-group">
+      <label>Effort</label>
+      <div class="chip-row" id="f-effort"></div>
+    </div>
+
+    <div class="filter-group">
+      <label>Procurement type</label>
+      <select id="f-type"><option value="">All</option></select>
+    </div>
+
+    <div class="filter-group">
+      <label>Agency contains</label>
+      <input type="text" id="f-agency" placeholder="e.g. DARPA, NIH">
+    </div>
+
+    <div class="filter-group">
+      <label>Days to deadline</label>
+      <div class="range-row">
+        <input type="number" id="f-deadline-min" placeholder="min" min="-30">
+        <input type="number" id="f-deadline-max" placeholder="max" min="0">
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label>Est. value (USD)</label>
+      <div class="range-row">
+        <input type="number" id="f-value-min" placeholder="min">
+        <input type="number" id="f-value-max" placeholder="max">
+      </div>
+    </div>
+
+    <div class="filter-group">
+      <label>Set-aside</label>
+      <select id="f-setaside"><option value="">All</option></select>
+    </div>
+
+    <button class="reset" id="reset-btn">Reset filters</button>
+  </aside>
+
+  <main>
+    <div class="summary">
+      <div class="stat"><div class="v" id="stat-total">0</div><div class="l">Showing</div></div>
+      <div class="stat strong"><div class="v" id="stat-strong">0</div><div class="l">Strong fit</div></div>
+      <div class="stat good"><div class="v" id="stat-good">0</div><div class="l">Good fit</div></div>
+      <div class="stat poss"><div class="v" id="stat-poss">0</div><div class="l">Possible fit</div></div>
+    </div>
+
+    <div class="toolbar">
+      <div id="result-summary">—</div>
+      <div>Click column headers to sort</div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="opps-table">
+        <thead>
+          <tr>
+            <th data-key="fit_score">Fit <span class="sort-ind">▾</span></th>
+            <th data-key="title">Opportunity</th>
+            <th data-key="procurement_type">Type</th>
+            <th data-key="effort_label">Effort</th>
+            <th data-key="estimated_value_usd">Est. Value</th>
+            <th data-key="days_to_deadline">Deadline</th>
+            <th data-key="posted_date">Posted</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="opps-tbody"></tbody>
+      </table>
+      <div class="empty" id="empty-state" style="display:none">
+        No opportunities match the current filters.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// =============================================================================
+// Embedded scrape payload — replaced by scraper.py on each run.
+// The block between OPP_DATA_START and OPP_DATA_END (inclusive of the JSON
+// in between) is overwritten in full on every scrape.
+// =============================================================================
+const PAYLOAD = /*__OPP_DATA_START__*/{
+  "generated_at": "never",
+  "total_records_scanned": 0,
+  "total_after_filter": 0,
+  "lookback_days": 0,
+  "opportunities": []
+}/*__OPP_DATA_END__*/;
+
+const state = {
+  search: "",
+  tiers: new Set(["Strong", "Good", "Possible"]),
+  scoreMin: 0,
+  efforts: new Set(),
+  type: "",
+  agency: "",
+  deadlineMin: null,
+  deadlineMax: null,
+  valueMin: null,
+  valueMax: null,
+  setAside: "",
+  sortKey: "fit_score",
+  sortDir: "desc",
+};
+
+const $  = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function fmtUSD(v) {
+  if (v == null || v === "") return "—";
+  const n = Number(v);
+  if (!isFinite(n)) return "—";
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return "$" + Math.round(n / 1e3) + "K";
+  return "$" + n;
+}
+function fmtDate(s) {
+  if (!s) return "—";
+  return s.slice(0, 10);
+}
+function fmtDays(d) {
+  if (d == null || d === "") return "—";
+  const n = Number(d);
+  if (!isFinite(n)) return "—";
+  if (n < 0) return "Closed";
+  if (n === 0) return "Today";
+  return n + "d";
+}
+function escapeHtml(s) {
+  if (!s) return "";
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function initFilters(opps) {
+  // Effort chips
+  const efforts = [...new Set(opps.map(o => o.effort_label).filter(Boolean))];
+  efforts.sort();
+  const effRow = $("#f-effort");
+  effRow.innerHTML = "";
+  efforts.forEach(e => {
+    const chip = document.createElement("span");
+    chip.className = "chip active";
+    chip.textContent = e;
+    chip.dataset.effort = e;
+    state.efforts.add(e);
+    chip.addEventListener("click", () => {
+      chip.classList.toggle("active");
+      if (chip.classList.contains("active")) state.efforts.add(e);
+      else state.efforts.delete(e);
+      render();
+    });
+    effRow.appendChild(chip);
+  });
+
+  // Type dropdown
+  const types = [...new Set(opps.map(o => o.procurement_type).filter(Boolean))].sort();
+  const typeSel = $("#f-type");
+  types.forEach(t => {
+    const opt = document.createElement("option");
+    opt.value = t; opt.textContent = t;
+    typeSel.appendChild(opt);
+  });
+
+  // Set-aside dropdown
+  const sa = [...new Set(opps.map(o => o.set_aside).filter(Boolean))].sort();
+  const saSel = $("#f-setaside");
+  sa.forEach(s => {
+    const opt = document.createElement("option");
+    opt.value = s; opt.textContent = s;
+    saSel.appendChild(opt);
+  });
+}
+
+function wireFilters() {
+  $("#f-search").addEventListener("input", e => {
+    state.search = e.target.value.toLowerCase();
+    render();
+  });
+  $("#f-score-min").addEventListener("input", e => {
+    state.scoreMin = Number(e.target.value) || 0;
+    render();
+  });
+  $("#f-type").addEventListener("change", e => {
+    state.type = e.target.value;
+    render();
+  });
+  $("#f-agency").addEventListener("input", e => {
+    state.agency = e.target.value.toLowerCase();
+    render();
+  });
+  $("#f-deadline-min").addEventListener("input", e => {
+    state.deadlineMin = e.target.value === "" ? null : Number(e.target.value);
+    render();
+  });
+  $("#f-deadline-max").addEventListener("input", e => {
+    state.deadlineMax = e.target.value === "" ? null : Number(e.target.value);
+    render();
+  });
+  $("#f-value-min").addEventListener("input", e => {
+    state.valueMin = e.target.value === "" ? null : Number(e.target.value);
+    render();
+  });
+  $("#f-value-max").addEventListener("input", e => {
+    state.valueMax = e.target.value === "" ? null : Number(e.target.value);
+    render();
+  });
+  $("#f-setaside").addEventListener("change", e => {
+    state.setAside = e.target.value;
+    render();
+  });
+
+  $$("#f-tier .chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const tier = chip.dataset.tier;
+      chip.classList.toggle("active");
+      if (chip.classList.contains("active")) state.tiers.add(tier);
+      else state.tiers.delete(tier);
+      render();
+    });
+  });
+
+  $("#reset-btn").addEventListener("click", () => {
+    state.search = ""; $("#f-search").value = "";
+    state.scoreMin = 0; $("#f-score-min").value = 0;
+    state.type = ""; $("#f-type").value = "";
+    state.agency = ""; $("#f-agency").value = "";
+    state.deadlineMin = null; $("#f-deadline-min").value = "";
+    state.deadlineMax = null; $("#f-deadline-max").value = "";
+    state.valueMin = null; $("#f-value-min").value = "";
+    state.valueMax = null; $("#f-value-max").value = "";
+    state.setAside = ""; $("#f-setaside").value = "";
+    state.tiers = new Set(["Strong","Good","Possible"]);
+    $$("#f-tier .chip").forEach(c => {
+      c.classList.toggle("active", state.tiers.has(c.dataset.tier));
+    });
+    state.efforts = new Set();
+    $$("#f-effort .chip").forEach(c => {
+      c.classList.add("active");
+      state.efforts.add(c.dataset.effort);
+    });
+    render();
+  });
+
+  $$("#opps-table th[data-key]").forEach(th => {
+    th.addEventListener("click", () => {
+      const k = th.dataset.key;
+      if (state.sortKey === k) {
+        state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        state.sortKey = k;
+        state.sortDir = (k === "fit_score" || k === "estimated_value_usd" || k === "posted_date") ? "desc" : "asc";
+      }
+      render();
+    });
+  });
+}
+
+function applyFilters(opps) {
+  return opps.filter(o => {
+    if (state.tiers.size && !state.tiers.has(o.fit_tier)) return false;
+    if (o.fit_score < state.scoreMin) return false;
+    if (state.efforts.size && !state.efforts.has(o.effort_label)) return false;
+    if (state.type && o.procurement_type !== state.type) return false;
+    if (state.setAside && o.set_aside !== state.setAside) return false;
+    if (state.agency && !(o.agency || "").toLowerCase().includes(state.agency)) return false;
+    if (state.search) {
+      const hay = (o.title + " " + (o.agency || "") + " " +
+        (o.matched_keywords || []).join(" ") + " " +
+        (o.description_text || "")).toLowerCase();
+      if (!hay.includes(state.search)) return false;
+    }
+    const d = o.days_to_deadline;
+    if (state.deadlineMin != null && (d == null || d < state.deadlineMin)) return false;
+    if (state.deadlineMax != null && (d == null || d > state.deadlineMax)) return false;
+    const v = o.estimated_value_usd;
+    if (state.valueMin != null && (v == null || v < state.valueMin)) return false;
+    if (state.valueMax != null && (v == null || v > state.valueMax)) return false;
+    return true;
+  });
+}
+
+function sortOpps(arr) {
+  const k = state.sortKey;
+  const dir = state.sortDir === "asc" ? 1 : -1;
+  return arr.slice().sort((a, b) => {
+    let av = a[k], bv = b[k];
+    if (av == null) av = (typeof bv === "number") ? -Infinity : "";
+    if (bv == null) bv = (typeof av === "number") ? -Infinity : "";
+    if (typeof av === "number" && typeof bv === "number") return (av - bv) * dir;
+    return String(av).localeCompare(String(bv)) * dir;
+  });
+}
+
+function render() {
+  const opps = PAYLOAD.opportunities || [];
+  const filtered = applyFilters(opps);
+  const sorted = sortOpps(filtered);
+
+  // Stats
+  $("#stat-total").textContent = sorted.length;
+  $("#stat-strong").textContent = sorted.filter(o => o.fit_tier === "Strong").length;
+  $("#stat-good").textContent = sorted.filter(o => o.fit_tier === "Good").length;
+  $("#stat-poss").textContent = sorted.filter(o => o.fit_tier === "Possible").length;
+  $("#result-summary").textContent =
+    `Showing ${sorted.length} of ${opps.length} opportunities`;
+
+  // Sort indicators
+  $$("#opps-table th").forEach(th => {
+    const ind = th.querySelector(".sort-ind");
+    if (!ind) return;
+    if (th.dataset.key === state.sortKey) {
+      ind.textContent = state.sortDir === "asc" ? "▴" : "▾";
+      ind.style.color = "var(--accent)";
+    } else {
+      ind.textContent = "";
+    }
+  });
+
+  // Table body
+  const tbody = $("#opps-tbody");
+  tbody.innerHTML = "";
+  if (!sorted.length) {
+    $("#empty-state").style.display = "block";
+  } else {
+    $("#empty-state").style.display = "none";
+  }
+  for (const o of sorted) {
+    const tr = document.createElement("tr");
+    const kw = (o.matched_keywords || []).slice(0, 6)
+      .map(k => `<span>${escapeHtml(k)}</span>`).join("");
+    const desc = (o.description_text || "").trim();
+    const descPreview = desc
+      ? `<details class="row-detail"><summary>Show description</summary>
+           <div class="body">${escapeHtml(desc.slice(0, 1200))}${desc.length > 1200 ? "…" : ""}</div>
+         </details>`
+      : "";
+    tr.innerHTML = `
+      <td>
+        <div><b>${o.fit_score?.toFixed?.(1) ?? o.fit_score}</b></div>
+        <span class="tier ${o.fit_tier}">${o.fit_tier}</span>
+        <div class="score-bar"><div style="width:${o.fit_score}%"></div></div>
+      </td>
+      <td class="title-cell">
+        <div class="title">${escapeHtml(o.title)}</div>
+        <div class="agency">${escapeHtml(o.agency || "")}</div>
+        <div class="keywords">${kw}</div>
+        ${descPreview}
+      </td>
+      <td>${escapeHtml(o.procurement_type || "")}</td>
+      <td>${escapeHtml(o.effort_label || "")}</td>
+      <td>${fmtUSD(o.estimated_value_usd)}</td>
+      <td>${fmtDays(o.days_to_deadline)}<br><small>${fmtDate(o.response_deadline)}</small></td>
+      <td>${fmtDate(o.posted_date)}</td>
+      <td>${o.ui_link ? `<a class="link-btn" href="${escapeHtml(o.ui_link)}" target="_blank" rel="noopener">Open</a>` : ""}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function boot() {
+  $("#meta-time").textContent = PAYLOAD.generated_at;
+  $("#meta-scanned").textContent = PAYLOAD.total_records_scanned;
+  $("#meta-window").textContent = PAYLOAD.lookback_days;
+  initFilters(PAYLOAD.opportunities || []);
+  wireFilters();
+  render();
+}
+boot();
+</script>
+</body>
+</html>

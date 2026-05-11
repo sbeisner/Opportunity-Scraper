@@ -1,0 +1,278 @@
+# =============================================================================
+# Opportunity Scraper - Scoring Configuration
+# =============================================================================
+# Tune the values here to change how opportunities are ranked.
+# Re-run scraper.py after editing — no code changes needed.
+#
+# How scoring works (in plain English):
+#   1. For every opportunity (title + description), we count keyword hits.
+#   2. Each hit adds its `weight` to the fit_score.
+#   3. Hits in the title count 3x more than hits in the description.
+#   4. Negative keywords (clearances, hardware-only work, etc.) either
+#      penalize the score or hard-exclude the opportunity entirely.
+#   5. fit_score is normalized to 0-100 in the final output.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# CORE COMPETENCIES — high weight. These are the "we are uniquely good at this"
+# signals. A single strong hit here should push an opportunity into the
+# 'worth a closer look' tier.
+# -----------------------------------------------------------------------------
+core_competencies:
+  knowledge_graphs:
+    weight: 10
+    terms:
+      - "knowledge graph"
+      - "knowledge graphs"
+      - "graph database"
+      - "graph databases"
+      - "property graph"
+      - "neo4j"
+      - "neptune"
+      - "tigergraph"
+      - "stardog"
+      - "graphdb"
+      - "anzo"
+      - "amazon neptune"
+
+  semantic_web:
+    weight: 10
+    terms:
+      - "semantic web"
+      - "semantic technology"
+      - "semantic technologies"
+      - "linked data"
+      - "linked open data"
+      - "rdf"
+      - "owl ontology"
+      - "owl 2"
+      - "sparql"
+      - "triplestore"
+      - "triple store"
+      - "shacl"
+      - "skos"
+      - "json-ld"
+
+  ontology:
+    weight: 10
+    terms:
+      - "ontology"
+      - "ontologies"
+      - "ontological"
+      - "taxonomy development"
+      - "controlled vocabulary"
+      - "schema mapping"
+      - "data harmonization"
+      - "semantic model"
+      - "conceptual model"
+
+  data_science_ml:
+    weight: 6
+    terms:
+      - "data science"
+      - "machine learning"
+      - "natural language processing"
+      - "nlp"
+      - "named entity recognition"
+      - "entity extraction"
+      - "entity resolution"
+      - "text analytics"
+      - "information extraction"
+      - "predictive analytics"
+      - "anomaly detection"
+      - "retrieval augmented generation"
+      - "rag"
+      - "embeddings"
+      - "vector database"
+
+# -----------------------------------------------------------------------------
+# PLATFORM / FRAMEWORK MATCHES — medium weight. Indicates the tech stack
+# overlaps with what the team already uses.
+# -----------------------------------------------------------------------------
+platform_strengths:
+  spring:
+    weight: 5
+    terms:
+      - "spring framework"
+      - "spring boot"
+      - "spring cloud"
+      - "spring batch"
+      - "spring security"
+      - "spring data"
+
+  osgi:
+    weight: 5
+    terms:
+      - "osgi"
+      - "apache felix"
+      - "eclipse equinox"
+      - "modular java"
+      - "bundle architecture"
+
+  java_ecosystem:
+    weight: 3
+    terms:
+      - "java application"
+      - "java services"
+      - "java microservices"
+      - "jvm"
+      - "apache jena"
+      - "apache camel"
+      - "kafka"
+
+# -----------------------------------------------------------------------------
+# GENERAL SOFTWARE ENGINEERING — low weight. Doesn't differentiate us,
+# but the absence of these is a yellow flag (probably not a software contract).
+# -----------------------------------------------------------------------------
+general_engineering:
+  software_dev:
+    weight: 2
+    terms:
+      - "software development"
+      - "software engineering"
+      - "agile development"
+      - "devops"
+      - "ci/cd"
+      - "microservices"
+      - "rest api"
+      - "restful"
+      - "api development"
+      - "web application"
+      - "cloud native"
+      - "containerization"
+      - "docker"
+      - "kubernetes"
+
+  data_integration:
+    weight: 3
+    terms:
+      - "data integration"
+      - "data fabric"
+      - "data mesh"
+      - "etl"
+      - "data pipeline"
+      - "master data management"
+      - "data catalog"
+      - "metadata management"
+      - "data governance"
+
+# -----------------------------------------------------------------------------
+# DOMAIN BONUSES — small extra weight for domains where the team has done
+# prior work or sees commercial extension potential.
+# -----------------------------------------------------------------------------
+domain_bonuses:
+  intel_analysis:
+    weight: 2
+    terms:
+      - "intelligence analysis"
+      - "all-source"
+      - "decision support"
+      - "situational awareness"
+      - "data fusion"
+
+  healthcare_life_sci:
+    weight: 2
+    terms:
+      - "clinical data"
+      - "biomedical"
+      - "health informatics"
+      - "fhir"
+      - "snomed"
+
+# -----------------------------------------------------------------------------
+# HARD EXCLUDES — if any of these match, the opportunity is dropped entirely.
+# Use sparingly. Each entry is checked as a case-insensitive substring against
+# both title and description.
+# -----------------------------------------------------------------------------
+hard_excludes:
+  clearance_required:
+    # Cleared work is out of scope per the brief.
+    terms:
+      - "ts/sci"
+      - "ts / sci"
+      - "top secret clearance"
+      - "top secret/sci"
+      - "secret clearance required"
+      - "active secret clearance"
+      - "active top secret"
+      - "polygraph required"
+      - "ci poly"
+      - "full scope poly"
+      - "lifestyle poly"
+      - "must have a security clearance"
+      - "must possess a security clearance"
+      - "clearance is required"
+      - "clearance required"
+
+# -----------------------------------------------------------------------------
+# SOFT NEGATIVES — penalize but don't exclude. Useful for things that
+# *might* still be relevant but lower the fit score.
+# -----------------------------------------------------------------------------
+soft_negatives:
+  hardware_facilities:
+    weight: -8
+    terms:
+      - "construction services"
+      - "janitorial"
+      - "landscaping"
+      - "hvac repair"
+      - "vehicle maintenance"
+      - "lawn care"
+      - "snow removal"
+      - "pest control"
+      - "uniform rental"
+      - "office supplies"
+      - "printer toner"
+      - "furniture procurement"
+
+  staffing_only:
+    weight: -3
+    terms:
+      - "staff augmentation only"
+      - "labor hour"
+      - "time and materials staffing"
+      - "personnel only"
+
+# -----------------------------------------------------------------------------
+# NAICS CODES — used at the API level to pre-filter. Keep this list focused
+# on tech/R&D codes to avoid pulling thousands of irrelevant records per scrape.
+# 541511 - Custom Computer Programming Services
+# 541512 - Computer Systems Design Services
+# 541513 - Computer Facilities Management Services
+# 541519 - Other Computer Related Services
+# 541611 - Admin Management & General Mgmt Consulting Services
+# 541618 - Other Management Consulting Services
+# 541690 - Other Scientific & Technical Consulting Services
+# 541715 - R&D in Physical, Engineering, and Life Sciences
+# 518210 - Data Processing, Hosting, and Related Services
+# 541330 - Engineering Services
+# 541990 - All Other Professional, Scientific, and Technical Services
+# -----------------------------------------------------------------------------
+naics_codes:
+  - "541511"
+  - "541512"
+  - "541513"
+  - "541519"
+  - "541611"
+  - "541618"
+  - "541690"
+  - "541715"
+  - "518210"
+  - "541330"
+  - "541990"
+
+# -----------------------------------------------------------------------------
+# PROCUREMENT TYPES TO PULL (SAM.gov ptype codes)
+# o = Solicitation
+# k = Combined Synopsis/Solicitation
+# r = Sources Sought
+# p = Pre-solicitation
+# s = Special Notice
+# Note: 'a' (Award Notice) is excluded — we want open opportunities, not history.
+# -----------------------------------------------------------------------------
+procurement_types:
+  - "o"
+  - "k"
+  - "r"
+  - "p"
+  - "s"
